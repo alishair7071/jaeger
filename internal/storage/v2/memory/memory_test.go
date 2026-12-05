@@ -944,6 +944,14 @@ func TestWriteTraces_WriteTraceWithTwoResourceSpans(t *testing.T) {
 	assert.Equal(t, td, tenant.traces[traceIndex].trace)
 }
 
+// getTenant returns the storage of tenantID, creating it if needed, without
+// checking the tenant list, so tests can inspect a tenant's rings.
+func (st *Store) getTenant(tenantID string) *Tenant {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	return st.getOrCreateLocked(tenantID)
+}
+
 func TestNewStore_TracesLimit(t *testing.T) {
 	const maxTraces = 8
 	store, err := NewStore(Configuration{
